@@ -1,0 +1,27 @@
+{
+  "request_id": "9c3cf86a-8fa8-401b-a2eb-788279e8d1b6",
+  "preset_check": {
+    "preset_checked": true,
+    "matched": false,
+    "preset_id": "none",
+    "preset_sha256": null,
+    "match_type": "none",
+    "request_id": "9c3cf86a-8fa8-401b-a2eb-788279e8d1b6",
+    "check_file": "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\.media-jobs\\preset-check-9c3cf86a-8fa8-401b-a2eb-788279e8d1b6.json"
+  },
+  "submit_response": {
+    "created": 1785562205,
+    "data": [
+      {
+        "url": "https://sd.oaibox.xyz/d/20260801/pv_b27c039ea09a9f5cdb9059bb.jpg"
+      }
+    ]
+  },
+  "status_response": null,
+  "saved": [
+    "assets\\source\\idle_stand-sheet-v1-20260801-013004-1.jpg"
+  ],
+  "source_urls": [
+    "https://sd.oaibox.xyz/d/20260801/pv_b27c039ea09a9f5cdb9059bb.jpg"
+  ]
+}

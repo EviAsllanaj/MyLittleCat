@@ -1,0 +1,450 @@
+from __future__ import annotations
+
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Protocol
+
+from PyQt5.QtCore import QPoint, QRect, Qt, QTimer
+from PyQt5.QtGui import QCloseEvent, QCursor, QMouseEvent, QRegion
+from PyQt5.QtWidgets import (
+    QAction,
+    QApplication,
+    QLabel,
+    QMenu,
+    QMessageBox,
+    QWidget,
+)
+
+from .assets import AnimationLibrary
+from .config import (
+    ANIMATIONS,
+    AUTONOMY_DECISION_MAX_MS,
+    AUTONOMY_DECISION_MIN_MS,
+    CURSOR_CHECK_MS,
+    DRAG_THRESHOLD_PX,
+    MOTION_TICK_MS,
+    PETTING_DURATION_S,
+    PETTING_MAX_SPEED_PX_S,
+    RUN_SPEED_PX_S,
+    WALK_SPEED_PX_S,
+    WINDOW_HEIGHT,
+    WINDOW_WIDTH,
+)
+from .interactions import DragTracker, PettingTracker, cursor_distance
+from .physics import DropPhysics, MovementController
+from .state_machine import PetStateMachine
+
+
+class _StartupRegistration(Protocol):
+    is_supported: bool
+
+    def is_enabled(self) -> bool: ...
+
+    def enable(self) -> None: ...
+
+    def disable(self) -> None: ...
+
+
+@dataclass(frozen=True)
+class ContextActions:
+    pause: QAction
+    reset: QAction
+    startup: QAction
+    exit: QAction
+
+
+class DesktopPetWindow(QWidget):
+    def __init__(
+        self,
+        library: AnimationLibrary,
+        machine: PetStateMachine,
+        geometry_provider: Callable[[], QRect] | None = None,
+        drag_geometry_provider: Callable[[QPoint], QRect] | None = None,
+        startup_registration: _StartupRegistration | None = None,
+    ) -> None:
+        super().__init__(
+            None,
+            Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool,
+        )
+        self.library = library
+        self.machine = machine
+        self._geometry_provider = geometry_provider or self._current_screen_geometry
+        self._drag_geometry_provider = drag_geometry_provider
+        self._startup_registration = startup_registration
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setFixedSize(WINDOW_WIDTH, WINDOW_HEIGHT)
+        self.setMouseTracking(True)
+
+        self.sprite = QLabel(self)
+        self.sprite.setGeometry(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT)
+        self.sprite.setAlignment(Qt.AlignHCenter | Qt.AlignBottom)
+        self.sprite.setAttribute(Qt.WA_TransparentForMouseEvents)
+
+        self.frame_index = 0
+        self.completed_loops = 0
+        self.facing = 1
+        self.target_x: float | None = None
+        self.paused = False
+        self.drag_offset = QPoint()
+        self.drag_tracker = DragTracker(DRAG_THRESHOLD_PX)
+        self.petting_tracker = PettingTracker(
+            PETTING_DURATION_S, PETTING_MAX_SPEED_PX_S
+        )
+        self._cursor_near_since: float | None = None
+        self._cursor_cooldown_until = 0.0
+
+        geometry = self._geometry_provider()
+        self.move(self.initial_position(geometry))
+        self.motion_x = float(self.x())
+        self.movement = MovementController(
+            geometry.left(), geometry.left() + geometry.width() - self.width()
+        )
+        self.drop = DropPhysics(self.ground_y())
+
+        self.animation_timer = QTimer(self)
+        self.animation_timer.timeout.connect(self.advance_frame)
+        self.motion_timer = QTimer(self)
+        self.motion_timer.timeout.connect(self.tick_motion)
+        self.cursor_timer = QTimer(self)
+        self.cursor_timer.timeout.connect(self.check_cursor)
+        self.decision_timer = QTimer(self)
+        self.decision_timer.setSingleShot(True)
+        self.decision_timer.timeout.connect(self.make_decision)
+        self.mood_timer = QTimer(self)
+        self.mood_timer.timeout.connect(lambda: self.machine.decay_mood(3))
+        self.state_timer = QTimer(self)
+        self.state_timer.setSingleShot(True)
+        self.state_timer.timeout.connect(self.wake_from_sleep)
+
+        self._sync_machine_state()
+        self.animation_timer.start()
+        self.motion_timer.start(MOTION_TICK_MS)
+        self.cursor_timer.start(CURSOR_CHECK_MS)
+        self.mood_timer.start(5 * 60 * 1000)
+        self.schedule_decision()
+
+    @staticmethod
+    def initial_position(geometry: QRect) -> QPoint:
+        x = geometry.left() + (geometry.width() - WINDOW_WIDTH) // 2
+        y = geometry.top() + geometry.height() - WINDOW_HEIGHT
+        return QPoint(x, y)
+
+    def _current_screen_geometry(self) -> QRect:
+        cursor = QCursor.pos()
+        screen = QApplication.screenAt(self.screen_anchor(cursor))
+        screen = screen or QApplication.screenAt(cursor) or QApplication.primaryScreen()
+        if screen is None:
+            return QRect(0, 0, 1920, 1080)
+        return screen.availableGeometry()
+
+    def screen_anchor(self, cursor_position: QPoint | None = None) -> QPoint:
+        cursor = cursor_position or QCursor.pos()
+        return self.frameGeometry().center() if self.isVisible() else cursor
+
+    def ground_y(self) -> int:
+        geometry = self._geometry_provider()
+        return geometry.top() + geometry.height() - self.height()
+
+    def drag_geometry(self, cursor_position: QPoint) -> QRect:
+        if self._drag_geometry_provider is not None:
+            return self._drag_geometry_provider(cursor_position)
+        screen = QApplication.screenAt(cursor_position)
+        return screen.availableGeometry() if screen else self._geometry_provider()
+
+    def _sync_machine_state(self) -> None:
+        self.state_timer.stop()
+        self.state_started_at = time.monotonic()
+        self.frame_index = 0
+        self.completed_loops = 0
+        if self.machine.state not in {"idle_stand", "idle_sit"}:
+            self._cursor_near_since = None
+        if self.machine.state not in {"walk", "run", "pounce"}:
+            self.target_x = None
+        spec = ANIMATIONS[self.machine.state]
+        self.animation_timer.setInterval(spec.frame_interval_ms)
+        if self.machine.state == "sleep":
+            self.state_timer.start(self.machine.rng.randint(30_000, 60_000))
+        self.render_frame()
+
+    def change_state(self, state: str) -> None:
+        if self.machine.state != state:
+            self.machine.transition(state)
+        self._sync_machine_state()
+
+    def render_frame(self) -> None:
+        pixmap = self.library.frame(self.machine.state, self.frame_index, self.facing)
+        self.sprite.setPixmap(pixmap)
+        x = (self.width() - pixmap.width()) // 2
+        y = self.height() - pixmap.height()
+        self.setMask(QRegion(pixmap.mask()).translated(x, y))
+
+    def advance_frame(self) -> None:
+        if self.paused:
+            return
+        spec = ANIMATIONS[self.machine.state]
+        next_index = self.frame_index + 1
+        if next_index < spec.frame_count:
+            self.frame_index = next_index
+        else:
+            self.completed_loops += 1
+            if spec.loop and (spec.max_loops is None or self.completed_loops < spec.max_loops):
+                self.frame_index = 0
+            else:
+                previous = self.machine.state
+                self.machine.animation_finished()
+                if self.machine.state != previous:
+                    if previous == "curious" and self.machine.state in {"walk", "pounce"}:
+                        self.target_x = self._cursor_target_x()
+                    self._sync_machine_state()
+                    return
+                self.frame_index = 0
+        self.render_frame()
+
+    def schedule_decision(self) -> None:
+        self.decision_timer.start(
+            self.machine.rng.randint(
+                AUTONOMY_DECISION_MIN_MS, AUTONOMY_DECISION_MAX_MS
+            )
+        )
+
+    def make_decision(self) -> None:
+        if not self.paused and not self.drop.active and self.machine.state in {
+            "idle_stand",
+            "idle_sit",
+            "walk",
+        }:
+            if self.machine.state == "idle_sit":
+                sitting_for = time.monotonic() - self.state_started_at
+                if sitting_for < 20:
+                    self.schedule_decision()
+                    return
+                if sitting_for < 60:
+                    if self.machine.rng.random() < 0.6:
+                        self.change_state("idle_stand")
+                    self.schedule_decision()
+                    return
+
+            previous = self.machine.state
+            self.machine.decide()
+            if self.machine.state in {"walk", "run"}:
+                geometry = self._geometry_provider()
+                self.target_x = self.machine.rng.randint(
+                    geometry.left(), geometry.left() + geometry.width() - self.width()
+                )
+                if (
+                    self.machine.state == "walk"
+                    and abs(self.target_x - self.x()) > geometry.width() * 0.5
+                ):
+                    self.machine.transition("run")
+            if self.machine.state != previous:
+                self._sync_machine_state()
+        self.schedule_decision()
+
+    def _cursor_target_x(self) -> int:
+        geometry = self._geometry_provider()
+        minimum = geometry.left()
+        maximum = geometry.left() + geometry.width() - self.width()
+        desired = QCursor.pos().x() - self.width() // 2
+        return min(maximum, max(minimum, desired))
+
+    def wake_from_sleep(self) -> None:
+        if self.machine.state == "sleep":
+            self.change_state("stretch")
+
+    def tick_motion(self) -> None:
+        if self.paused:
+            return
+        geometry = self._geometry_provider()
+        self.movement = MovementController(
+            geometry.left(), geometry.left() + geometry.width() - self.width()
+        )
+        if self.drop.active:
+            self.drop.ground_y = geometry.top() + geometry.height() - self.height()
+            y, landed = self.drop.step()
+            self.move(self.x(), round(y))
+            if landed:
+                self.machine.drag_released()
+                self._sync_machine_state()
+            return
+
+        if self.machine.state not in {"walk", "run", "pounce"} or self.target_x is None:
+            return
+        if abs(self.motion_x - self.x()) > 1.0:
+            self.motion_x = float(self.x())
+        speed_px_s = WALK_SPEED_PX_S if self.machine.state == "walk" else RUN_SPEED_PX_S
+        if self.machine.state == "pounce":
+            speed_px_s *= 1.5
+        step_distance = speed_px_s * MOTION_TICK_MS / 1000.0
+        x, self.facing, arrived = self.movement.step(
+            self.motion_x, self.target_x, step_distance
+        )
+        self.motion_x = x
+        self.move(round(x), self.ground_y())
+        self.render_frame()
+        if arrived:
+            self.target_x = None
+            if self.machine.state == "pounce":
+                return
+            self.machine.destination_reached()
+            self._sync_machine_state()
+
+    def begin_drop(self) -> None:
+        self.drop.ground_y = self.ground_y()
+        self.drop.start(self.y())
+        if not self.drop.active:
+            self.move(self.x(), self.ground_y())
+            self.machine.drag_released()
+            self._sync_machine_state()
+
+    def observe_cursor(self, cursor: QPoint, now: float | None = None) -> None:
+        if self.paused or self.machine.state not in {"idle_stand", "idle_sit"}:
+            self._cursor_near_since = None
+            return
+        observed_at = time.monotonic() if now is None else now
+        center = self.frameGeometry().center()
+        distance = cursor_distance(
+            (cursor.x(), cursor.y()), (center.x(), center.y())
+        )
+        if not 25 <= distance <= 360 or observed_at < self._cursor_cooldown_until:
+            self._cursor_near_since = None
+            return
+        if self._cursor_near_since is None:
+            self._cursor_near_since = observed_at
+            return
+        if observed_at - self._cursor_near_since < 0.5:
+            return
+        self._cursor_near_since = None
+        self._cursor_cooldown_until = observed_at + 12.0
+        self.facing = 1 if cursor.x() >= center.x() else -1
+        self.change_state("curious")
+
+    def check_cursor(self) -> None:
+        self.observe_cursor(QCursor.pos())
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.LeftButton:
+            self.drag_offset = event.globalPos() - self.frameGeometry().topLeft()
+            self.drag_tracker.press((event.globalX(), event.globalY()))
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        if event.buttons() & Qt.LeftButton:
+            if self.drag_tracker.move((event.globalX(), event.globalY())):
+                if self.machine.state != "drag":
+                    self.machine.drag_started()
+                    self._sync_machine_state()
+                next_position = event.globalPos() - self.drag_offset
+                geometry = self.drag_geometry(event.globalPos())
+                x = min(
+                    geometry.left() + geometry.width() - self.width(),
+                    max(geometry.left(), next_position.x()),
+                )
+                y = min(
+                    geometry.top() + geometry.height() - self.height(),
+                    max(geometry.top(), next_position.y()),
+                )
+                self.move(x, y)
+                self.motion_x = float(x)
+            event.accept()
+            return
+
+        local = event.pos()
+        if self.petting_tracker.move(time.monotonic(), (local.x(), local.y())):
+            if self.machine.state != "pet_happy":
+                self.machine.pet_started()
+                self._sync_machine_state()
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.LeftButton:
+            was_dragging = self.drag_tracker.release()
+            if was_dragging:
+                self.begin_drop()
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+    def enterEvent(self, event) -> None:
+        local = self.mapFromGlobal(QCursor.pos())
+        self.petting_tracker.enter(time.monotonic(), (local.x(), local.y()))
+        super().enterEvent(event)
+
+    def leaveEvent(self, event) -> None:
+        self.petting_tracker.leave()
+        if self.machine.state == "pet_happy":
+            QTimer.singleShot(500, self._finish_petting)
+        super().leaveEvent(event)
+
+    def _finish_petting(self) -> None:
+        if self.machine.state == "pet_happy" and not self.underMouse():
+            self.machine.pet_ended()
+            self._sync_machine_state()
+
+    def reset_position(self) -> None:
+        self.move(self.initial_position(self._geometry_provider()))
+        self.motion_x = float(self.x())
+        self.machine.transition("idle_stand")
+        self._sync_machine_state()
+
+    def toggle_pause(self) -> None:
+        self.paused = not self.paused
+
+    def build_context_menu(self) -> tuple[QMenu, ContextActions]:
+        menu = QMenu(self)
+        pause = menu.addAction("Resume" if self.paused else "Pause")
+        reset = menu.addAction("Reset position")
+        startup = menu.addAction("Start with Windows")
+        startup.setCheckable(True)
+        registration = self._startup_registration
+        startup_supported = registration is not None and registration.is_supported
+        startup.setVisible(startup_supported)
+        if startup_supported:
+            startup.setChecked(registration.is_enabled())
+        menu.addSeparator()
+        exit_action = menu.addAction("Exit DaJuZi")
+        return menu, ContextActions(pause, reset, startup, exit_action)
+
+    def set_startup_enabled(self, enabled: bool) -> None:
+        if type(enabled) is not bool:
+            raise TypeError("enabled must be a bool")
+        registration = self._startup_registration
+        if registration is None or not registration.is_supported:
+            raise RuntimeError("startup registration is not supported")
+        try:
+            if enabled:
+                registration.enable()
+            else:
+                registration.disable()
+        except Exception:
+            QMessageBox.warning(
+                self,
+                "DaJuZi",
+                "Could not update the startup setting.",
+            )
+
+    def contextMenuEvent(self, event) -> None:
+        menu, actions = self.build_context_menu()
+        selected = menu.exec_(event.globalPos())
+        if selected == actions.pause:
+            self.toggle_pause()
+        elif selected == actions.reset:
+            self.reset_position()
+        elif selected == actions.startup:
+            self.set_startup_enabled(actions.startup.isChecked())
+        elif selected == actions.exit:
+            QApplication.quit()
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        for timer in (
+            self.animation_timer,
+            self.motion_timer,
+            self.cursor_timer,
+            self.decision_timer,
+            self.mood_timer,
+            self.state_timer,
+        ):
+            timer.stop()
+        super().closeEvent(event)

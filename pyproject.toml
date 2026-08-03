@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dajuzhi-desktop-pet"
+version = "0.1.0"
+description = "DaJuZi, an animated Windows desktop cat"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "PyQt5>=5.15.11,<6",
+    "Pillow>=12,<13",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=9,<10",
+    "pytest-qt>=4.5,<5",
+]
+
+[project.scripts]
+dajuzhi = "dajuzhi.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

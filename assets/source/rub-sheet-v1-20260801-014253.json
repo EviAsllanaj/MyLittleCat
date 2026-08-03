@@ -1,0 +1,27 @@
+{
+  "request_id": "7a0a7bbd-3b4f-49a2-8ac3-530e866a8e0a",
+  "preset_check": {
+    "preset_checked": true,
+    "matched": false,
+    "preset_id": "none",
+    "preset_sha256": null,
+    "match_type": "none",
+    "request_id": "7a0a7bbd-3b4f-49a2-8ac3-530e866a8e0a",
+    "check_file": "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\.media-jobs\\preset-check-7a0a7bbd-3b4f-49a2-8ac3-530e866a8e0a.json"
+  },
+  "submit_response": {
+    "created": 1785562971,
+    "data": [
+      {
+        "url": "https://sd.oaibox.xyz/d/20260801/pv_d23f0cacc6b62786ec7a3548.jpg"
+      }
+    ]
+  },
+  "status_response": null,
+  "saved": [
+    "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\rub-sheet-v1-20260801-014251-1.jpg"
+  ],
+  "source_urls": [
+    "https://sd.oaibox.xyz/d/20260801/pv_d23f0cacc6b62786ec7a3548.jpg"
+  ]
+}

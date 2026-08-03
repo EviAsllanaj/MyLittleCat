@@ -1,0 +1,27 @@
+{
+  "request_id": "ac4db078-bf88-4c74-9922-8d9da01e49e5",
+  "preset_check": {
+    "preset_checked": true,
+    "matched": false,
+    "preset_id": "none",
+    "preset_sha256": null,
+    "match_type": "none",
+    "request_id": "ac4db078-bf88-4c74-9922-8d9da01e49e5",
+    "check_file": "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\.media-jobs\\preset-check-ac4db078-bf88-4c74-9922-8d9da01e49e5.json"
+  },
+  "submit_response": {
+    "created": 1785564396,
+    "data": [
+      {
+        "url": "https://sd.oaibox.xyz/d/20260801/pv_c7fb15fcf1451c77e11a09c0.jpg"
+      }
+    ]
+  },
+  "status_response": null,
+  "saved": [
+    "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\pet_happy-sheet-v2-20260801-020635-1.jpg"
+  ],
+  "source_urls": [
+    "https://sd.oaibox.xyz/d/20260801/pv_c7fb15fcf1451c77e11a09c0.jpg"
+  ]
+}

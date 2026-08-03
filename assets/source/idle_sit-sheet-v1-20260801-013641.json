@@ -1,0 +1,27 @@
+{
+  "request_id": "f91bbd0d-6076-4e8a-bd4c-78adb28087b6",
+  "preset_check": {
+    "preset_checked": true,
+    "matched": false,
+    "preset_id": "none",
+    "preset_sha256": null,
+    "match_type": "none",
+    "request_id": "f91bbd0d-6076-4e8a-bd4c-78adb28087b6",
+    "check_file": "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\.media-jobs\\preset-check-f91bbd0d-6076-4e8a-bd4c-78adb28087b6.json"
+  },
+  "submit_response": {
+    "created": 1785562601,
+    "data": [
+      {
+        "url": "https://sd.oaibox.xyz/d/20260801/pv_3db49510e8cf509dbef5e6af.jpg"
+      }
+    ]
+  },
+  "status_response": null,
+  "saved": [
+    "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\idle_sit-sheet-v1-20260801-013640-1.jpg"
+  ],
+  "source_urls": [
+    "https://sd.oaibox.xyz/d/20260801/pv_3db49510e8cf509dbef5e6af.jpg"
+  ]
+}

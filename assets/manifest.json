@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "frame_size": 128,
+  "default_facing": "right",
+  "states": {
+    "idle_stand": {"frames": 4, "interval_ms": 100, "loop": true},
+    "idle_sit": {"frames": 4, "interval_ms": 100, "loop": true},
+    "walk": {"frames": 8, "interval_ms": 100, "loop": true},
+    "run": {"frames": 6, "interval_ms": 100, "loop": true},
+    "sleep": {"frames": 4, "interval_ms": 300, "loop": true},
+    "pet_happy": {"frames": 6, "interval_ms": 100, "loop": true},
+    "drag": {"frames": 4, "interval_ms": 100, "loop": true},
+    "curious": {"frames": 4, "interval_ms": 100, "loop": false},
+    "pounce": {"frames": 6, "interval_ms": 100, "loop": false},
+    "rub": {"frames": 6, "interval_ms": 100, "loop": true, "max_loops": 3},
+    "stretch": {"frames": 6, "interval_ms": 100, "loop": false}
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "request_id": "7a12306b-c0bd-47a7-89a1-accbb84bfdff",
+  "preset_check": {
+    "preset_checked": true,
+    "matched": false,
+    "preset_id": "none",
+    "preset_sha256": null,
+    "match_type": "none",
+    "request_id": "7a12306b-c0bd-47a7-89a1-accbb84bfdff",
+    "check_file": "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\.media-jobs\\preset-check-7a12306b-c0bd-47a7-89a1-accbb84bfdff.json"
+  },
+  "submit_response": {
+    "created": 1785579433,
+    "data": [
+      {
+        "url": "https://sd.oaibox.xyz/d/20260801/pv_01ec0a39aaa5631066f6a940.jpg"
+      }
+    ]
+  },
+  "status_response": null,
+  "saved": [
+    "assets\\source\\pounce-segment-b-v4-20260801-061711-1.jpg"
+  ],
+  "source_urls": [
+    "https://sd.oaibox.xyz/d/20260801/pv_01ec0a39aaa5631066f6a940.jpg"
+  ]
+}

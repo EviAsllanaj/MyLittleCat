@@ -1,0 +1,27 @@
+{
+  "request_id": "a42fae15-3786-4b2a-8940-60fcd5471f23",
+  "preset_check": {
+    "preset_checked": true,
+    "matched": false,
+    "preset_id": "none",
+    "preset_sha256": null,
+    "match_type": "none",
+    "request_id": "a42fae15-3786-4b2a-8940-60fcd5471f23",
+    "check_file": "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\.media-jobs\\preset-check-a42fae15-3786-4b2a-8940-60fcd5471f23.json"
+  },
+  "submit_response": {
+    "created": 1785562890,
+    "data": [
+      {
+        "url": "https://sd.oaibox.xyz/d/20260801/pv_df84b2f4cddc2535f1a34e2f.jpg"
+      }
+    ]
+  },
+  "status_response": null,
+  "saved": [
+    "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\curious-sheet-v1-20260801-014129-1.jpg"
+  ],
+  "source_urls": [
+    "https://sd.oaibox.xyz/d/20260801/pv_df84b2f4cddc2535f1a34e2f.jpg"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "request_id": "4a8d94f7-0b0e-4032-be0a-1d0d643ac043",
+  "preset_check": {
+    "preset_checked": true,
+    "matched": false,
+    "preset_id": "none",
+    "preset_sha256": null,
+    "match_type": "none",
+    "request_id": "4a8d94f7-0b0e-4032-be0a-1d0d643ac043",
+    "check_file": "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\.media-jobs\\preset-check-4a8d94f7-0b0e-4032-be0a-1d0d643ac043.json"
+  },
+  "submit_response": {
+    "created": 1785562734,
+    "data": [
+      {
+        "url": "https://sd.oaibox.xyz/d/20260801/pv_890a0c28d539ba3ed6f30b21.jpg"
+      }
+    ]
+  },
+  "status_response": null,
+  "saved": [
+    "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\sleep-sheet-v1-20260801-013853-1.jpg"
+  ],
+  "source_urls": [
+    "https://sd.oaibox.xyz/d/20260801/pv_890a0c28d539ba3ed6f30b21.jpg"
+  ]
+}

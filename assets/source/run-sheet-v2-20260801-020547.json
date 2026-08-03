@@ -1,0 +1,27 @@
+{
+  "request_id": "6daa45ba-58dc-43eb-9aa4-13e0ebbec58a",
+  "preset_check": {
+    "preset_checked": true,
+    "matched": false,
+    "preset_id": "none",
+    "preset_sha256": null,
+    "match_type": "none",
+    "request_id": "6daa45ba-58dc-43eb-9aa4-13e0ebbec58a",
+    "check_file": "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\.media-jobs\\preset-check-6daa45ba-58dc-43eb-9aa4-13e0ebbec58a.json"
+  },
+  "submit_response": {
+    "created": 1785564346,
+    "data": [
+      {
+        "url": "https://sd.oaibox.xyz/d/20260801/pv_102ad53a296bf66bc6afddd3.jpg"
+      }
+    ]
+  },
+  "status_response": null,
+  "saved": [
+    "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\run-sheet-v2-20260801-020545-1.jpg"
+  ],
+  "source_urls": [
+    "https://sd.oaibox.xyz/d/20260801/pv_102ad53a296bf66bc6afddd3.jpg"
+  ]
+}

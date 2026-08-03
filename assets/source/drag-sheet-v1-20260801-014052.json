@@ -1,0 +1,27 @@
+{
+  "request_id": "f0faf333-5804-400a-a815-e557e00805da",
+  "preset_check": {
+    "preset_checked": true,
+    "matched": false,
+    "preset_id": "none",
+    "preset_sha256": null,
+    "match_type": "none",
+    "request_id": "f0faf333-5804-400a-a815-e557e00805da",
+    "check_file": "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\.media-jobs\\preset-check-f0faf333-5804-400a-a815-e557e00805da.json"
+  },
+  "submit_response": {
+    "created": 1785562851,
+    "data": [
+      {
+        "url": "https://sd.oaibox.xyz/d/20260801/pv_d04b0752637b1460d796fda2.jpg"
+      }
+    ]
+  },
+  "status_response": null,
+  "saved": [
+    "C:\\Users\\T ong\\AppData\\Roaming\\haolo_desktop\\thread-groups\\default\\outputs\\DaJuZi\\assets\\source\\drag-sheet-v1-20260801-014050-1.jpg"
+  ],
+  "source_urls": [
+    "https://sd.oaibox.xyz/d/20260801/pv_d04b0752637b1460d796fda2.jpg"
+  ]
+}
