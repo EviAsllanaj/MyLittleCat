@@ -2,6 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/tong666-bit/DaJuZi)](https://github.com/tong666-bit/DaJuZi/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/tong666-bit/DaJuZi/total)](https://github.com/tong666-bit/DaJuZi/releases)
+[![Stars](https://img.shields.io/github/stars/tong666-bit/DaJuZi?style=social)](https://github.com/tong666-bit/DaJuZi/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue)](https://github.com/tong666-bit/DaJuZi/releases)
 
@@ -10,9 +11,21 @@
 大橘子会在任务栏上方走动、坐下、睡觉、伸懒腰，注意鼠标并偶尔扑过去。
 
 <p align="center">
+  <img src="docs/images/preview-banner.png" alt="DaJuZi walk cycle preview" width="640" />
+</p>
+
+<p align="center">
   <a href="https://github.com/tong666-bit/DaJuZi/releases/latest">
     <img src="https://img.shields.io/badge/⬇%20Download%20Installer-DaJuZi--Setup--0.1.0.exe-brightgreen?style=for-the-badge" alt="Download installer" />
   </a>
+</p>
+
+<p align="center">
+  <b><a href="https://github.com/tong666-bit/DaJuZi/releases/latest">⬇ 下载安装包</a></b>
+  ·
+  <a href="#english">English</a>
+  ·
+  <a href="docs/PROMO.md">宣传文案</a>
 </p>
 
 ## 一键安装（推荐）
@@ -35,6 +48,14 @@
 
 卸载：Windows「已安装的应用」中卸载 DaJuZi。会移除程序与快捷方式，保留 `%LOCALAPPDATA%\DaJuZi` 中的设置与日志。
 
+## 动画预览
+
+<p align="center">
+  <img src="docs/images/preview-grid.png" alt="DaJuZi animation states" width="520" />
+</p>
+
+11 组动画 / 58 帧：站立、坐下、走、跑、睡、摸、好奇、扑、蹭、伸懒腰、拖拽等。
+
 ## Features
 
 - Transparent always-on-top desktop pet (no taskbar button)
@@ -42,6 +63,16 @@
 - Drag physics, petting, mood persistence
 - Per-user installer, desktop shortcut, optional autostart
 - Right-click **Start with Windows** toggle
+
+## English
+
+**DaJuZi** is a free Windows desktop cat:
+
+- Transparent, frameless, always on top
+- Walks on the taskbar edge; can be dragged and petted
+- One installer — no admin rights, no Python
+
+[Download DaJuZi-Setup-0.1.0.exe](https://github.com/tong666-bit/DaJuZi/releases/latest)
 
 ## 从源码运行（开发）
 
@@ -74,6 +105,12 @@ $env:QT_QPA_PLATFORM = "offscreen"
 .\.venv\Scripts\python.exe -m dajuzhi --smoke-test
 ```
 
+### 重新生成 README 预览图
+
+```powershell
+.\.venv\Scripts\python.exe .\tools\make_preview_images.py
+```
+
 ## 目录结构
 
 ```text
@@ -81,6 +118,7 @@ assets/frames   # 运行时动画帧（透明 PNG）
 assets/source   # 精灵表与生成提示词
 src/dajuzhi     # 状态机、物理、交互、PyQt5 窗口
 packaging/      # PyInstaller / Inno Setup
+docs/images     # README 预览图
 tests/          # pytest
 ```
 
@@ -90,4 +128,5 @@ tests/          # pytest
 
 ---
 
-如果大橘子让你开心，欢迎点个 ⭐ Star！
+如果大橘子让你开心，欢迎点个 ⭐ **Star**！  
+Share ideas / bugs in [Issues](https://github.com/tong666-bit/DaJuZi/issues).
