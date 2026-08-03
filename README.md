@@ -1,86 +1,107 @@
-# 大橘子 DaJuZi
+# DaJuZi (大橘子)
 
-[![Release](https://img.shields.io/github/v/release/tong666-bit/DaJuZi)](https://github.com/tong666-bit/DaJuZi/releases/latest)
+### A free Windows desktop cat that lives on your taskbar
+
+[![Release](https://img.shields.io/github/v/release/tong666-bit/DaJuZi?display_name=tag)](https://github.com/tong666-bit/DaJuZi/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/tong666-bit/DaJuZi/total)](https://github.com/tong666-bit/DaJuZi/releases)
 [![Stars](https://img.shields.io/github/stars/tong666-bit/DaJuZi?style=social)](https://github.com/tong666-bit/DaJuZi/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue)](https://github.com/tong666-bit/DaJuZi/releases)
+[![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)](https://github.com/tong666-bit/DaJuZi/releases)
+[![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-一个 **Windows 桌面猫咪** 宠物：透明背景、无边框、始终置顶，不占任务栏。
+**DaJuZi** is a tiny always-on-top desktop companion for Windows.  
+Transparent background. No taskbar button. Walks, sits, sleeps, stretches — and sometimes pounces toward your cursor.
 
-大橘子会在任务栏上方走动、坐下、睡觉、伸懒腰，注意鼠标并偶尔扑过去。
+**No admin rights. No Python install. One setup.exe.**
 
 <p align="center">
-  <img src="docs/images/preview-banner.png" alt="DaJuZi walk cycle preview" width="640" />
+  <img src="docs/images/preview-banner.png" alt="DaJuZi walk cycle" width="680" />
 </p>
 
 <p align="center">
   <a href="https://github.com/tong666-bit/DaJuZi/releases/latest">
-    <img src="https://img.shields.io/badge/⬇%20Download%20Installer-DaJuZi--Setup--0.1.0.exe-brightgreen?style=for-the-badge" alt="Download installer" />
+    <img src="https://img.shields.io/badge/⬇%20Download%20for%20Windows-DaJuZi--Setup--0.1.0.exe-22c55e?style=for-the-badge" alt="Download installer" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/tong666-bit/DaJuZi/stargazers">
+    <img src="https://img.shields.io/badge/⭐%20Star%20this%20repo-It%20helps%20a%20lot-fbbf24?style=for-the-badge" alt="Star this repository" />
   </a>
 </p>
 
 <p align="center">
-  <b><a href="https://github.com/tong666-bit/DaJuZi/releases/latest">⬇ 下载安装包</a></b>
+  <a href="https://github.com/tong666-bit/DaJuZi/releases/latest"><b>Download installer</b></a>
   ·
-  <a href="#english">English</a>
+  <a href="#quick-install">Install guide</a>
   ·
-  <a href="docs/PROMO.md">宣传文案</a>
+  <a href="#controls">Controls</a>
+  ·
+  <a href="#中文">中文说明</a>
+  ·
+  <a href="docs/PROMO.md">Share text</a>
 </p>
 
-## 一键安装（推荐）
+---
 
-1. 打开 [Releases](https://github.com/tong666-bit/DaJuZi/releases/latest)
-2. 下载 **`DaJuZi-Setup-0.1.0.exe`**
-3. 双击安装（**不需要管理员权限，不需要 Python**）
-4. 若 Windows SmartScreen 提示「Windows 已保护你的电脑」：点 **更多信息** → **仍要运行**  
-   （安装包目前未做代码签名，这是正常现象）
-5. 桌面会出现 **DaJuZi** 快捷方式
+## Why people star this
 
-### 操作
+| | |
+|---|---|
+| **Zero setup pain** | Double-click installer. No Python, no admin, no config files. |
+| **Actually cute** | 11 animation states / 58 hand-tuned frames (not a static tray icon). |
+| **Stays out of the way** | Transparent, frameless, always on top, **no taskbar entry**. |
+| **Feels alive** | Walks the desktop edge, reacts to the cursor, can be dragged & petted. |
+| **Open source** | MIT — read it, fork it, ship your own cat. |
 
-| 操作 | 效果 |
-|------|------|
-| 按住左键拖动 | 拎起大橘子 |
-| 松开左键 | 落回任务栏上方，轻微反弹 |
-| 在猫身上缓慢移动鼠标约 1 秒 | 抚摸（提高心情） |
-| 右键菜单 | 暂停/继续、重置位置、**Start with Windows**、退出 |
+If DaJuZi made you smile for even 5 seconds, a **⭐ star** is the nicest way to say thanks — it also helps more people find the project.
 
-卸载：Windows「已安装的应用」中卸载 DaJuZi。会移除程序与快捷方式，保留 `%LOCALAPPDATA%\DaJuZi` 中的设置与日志。
-
-## 动画预览
-
-<p align="center">
-  <img src="docs/images/preview-grid.png" alt="DaJuZi animation states" width="520" />
-</p>
-
-11 组动画 / 58 帧：站立、坐下、走、跑、睡、摸、好奇、扑、蹭、伸懒腰、拖拽等。
+---
 
 ## Features
 
-- Transparent always-on-top desktop pet (no taskbar button)
-- 11 animation states / 58 frames (walk, run, sit, sleep, pounce, pet, …)
-- Drag physics, petting, mood persistence
-- Per-user installer, desktop shortcut, optional autostart
-- Right-click **Start with Windows** toggle
+- **Transparent always-on-top pet** — sits above normal windows, never steals a taskbar slot
+- **Rich motion set** — idle stand/sit, walk, run, sleep, stretch, curious, pounce, rub, pet-happy, drag
+- **Real interaction**
+  - Drag to pick up (soft drop + bounce)
+  - Slow mouse motion on the cat ≈ petting (mood goes up)
+  - Right-click menu: pause, reset, **Start with Windows**, exit
+- **Remembers you** — mood + last position saved under `%LOCALAPPDATA%\DaJuZi`
+- **Friendly Windows packaging** — desktop shortcut, Start menu entry, optional autostart, clean uninstall
 
-## English
+<p align="center">
+  <img src="docs/images/preview-grid.png" alt="DaJuZi animation states grid" width="540" />
+</p>
 
-**DaJuZi** is a free Windows desktop cat:
+---
 
-- Transparent, frameless, always on top
-- Walks on the taskbar edge; can be dragged and petted
-- One installer — no admin rights, no Python
+## Quick install
 
-[Download DaJuZi-Setup-0.1.0.exe](https://github.com/tong666-bit/DaJuZi/releases/latest)
+1. Open **[Releases → latest](https://github.com/tong666-bit/DaJuZi/releases/latest)**
+2. Download **`DaJuZi-Setup-0.1.0.exe`**
+3. Run it (current user only — **no administrator required**)
+4. If **Windows SmartScreen** appears:  
+   **More info** → **Run anyway**  
+   *(The build is unsigned. That warning is expected for a new open-source app.)*
+5. Launch from the **DaJuZi** desktop shortcut
 
-## 从源码运行（开发）
+Uninstall anytime from **Settings → Apps**.  
+Program files and shortcuts are removed; your settings/logs under `%LOCALAPPDATA%\DaJuZi` are kept.
 
-### 前置条件
+---
 
-- Windows 10/11（64 位）
-- Python 3.12+
-- PowerShell 5.1+
+## Controls
+
+| Action | Result |
+|--------|--------|
+| Hold left button & drag | Pick up DaJuZi |
+| Release | Soft landing above the taskbar |
+| Slow mouse motion on the cat (~1s) | Pet → happier mood |
+| Right-click | Pause / resume, reset position, toggle **Start with Windows**, exit |
+
+---
+
+## Build from source (developers)
+
+**Requirements:** Windows 10/11 x64 · Python 3.12+ · PowerShell 5.1+
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
@@ -88,16 +109,16 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\run.ps1
 ```
 
-### 构建安装包
+### Build the installer
 
 ```powershell
 .\build-installer.ps1
 .\verify-installer.ps1 -InstallerPath .\dist\installer\DaJuZi-Setup-0.1.0.exe
 ```
 
-产物：`dist/installer/DaJuZi-Setup-0.1.0.exe`
+Output: `dist/installer/DaJuZi-Setup-0.1.0.exe`
 
-### 测试
+### Tests
 
 ```powershell
 $env:QT_QPA_PLATFORM = "offscreen"
@@ -105,28 +126,80 @@ $env:QT_QPA_PLATFORM = "offscreen"
 .\.venv\Scripts\python.exe -m dajuzhi --smoke-test
 ```
 
-### 重新生成 README 预览图
+### Regenerate README preview images
 
 ```powershell
 .\.venv\Scripts\python.exe .\tools\make_preview_images.py
 ```
 
-## 目录结构
+---
+
+## Project layout
 
 ```text
-assets/frames   # 运行时动画帧（透明 PNG）
-assets/source   # 精灵表与生成提示词
-src/dajuzhi     # 状态机、物理、交互、PyQt5 窗口
-packaging/      # PyInstaller / Inno Setup
-docs/images     # README 预览图
-tests/          # pytest
+assets/frames   # Runtime animation frames (transparent PNG)
+assets/source   # Sprite sheets & generation prompts
+src/dajuzhi     # State machine, physics, interactions, PyQt5 window
+packaging/      # PyInstaller + Inno Setup
+docs/images     # README previews
+tests/          # pytest suite
 ```
 
-## License
-
-[MIT](LICENSE)
+**Stack:** Python 3.12 · PyQt5 · Pillow · PyInstaller · Inno Setup
 
 ---
 
-如果大橘子让你开心，欢迎点个 ⭐ **Star**！  
-Share ideas / bugs in [Issues](https://github.com/tong666-bit/DaJuZi/issues).
+## Contributing & feedback
+
+Ideas, bug reports, and animation feedback are very welcome:
+
+- [Open an issue](https://github.com/tong666-bit/DaJuZi/issues)
+- Pull requests for polish, packaging, or i18n are appreciated
+
+Useful reports: SmartScreen / antivirus false positives, multi-monitor quirks, animation timing.
+
+---
+
+## License
+
+[MIT](LICENSE) — free to use, modify, and share.
+
+---
+
+## 中文
+
+**大橘子** 是一个 Windows 桌面猫咪：透明背景、无边框、始终置顶，不占任务栏。会在任务栏上方走动、坐下、睡觉、伸懒腰，注意鼠标并偶尔扑过去。
+
+### 安装
+
+1. 打开 [Releases](https://github.com/tong666-bit/DaJuZi/releases/latest)
+2. 下载 **`DaJuZi-Setup-0.1.0.exe`**
+3. 双击安装（**不需要管理员、不需要 Python**）
+4. SmartScreen 提示时：**更多信息 → 仍要运行**（未代码签名，正常）
+5. 用桌面快捷方式启动
+
+### 操作
+
+| 操作 | 效果 |
+|------|------|
+| 按住左键拖动 | 拎起大橘子 |
+| 松开 | 落回任务栏上方 |
+| 在猫身上缓慢移动约 1 秒 | 抚摸（心情↑） |
+| 右键 | 暂停 / 重置 / 开机自启 / 退出 |
+
+### 从源码运行
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\install.ps1
+.\run.ps1
+```
+
+宣传文案（发帖可直接复制）：[docs/PROMO.md](docs/PROMO.md)
+
+---
+
+<p align="center">
+  <b>If this little orange cat made your desktop warmer — please star the repo.</b><br/>
+  <a href="https://github.com/tong666-bit/DaJuZi">⭐ github.com/tong666-bit/DaJuZi</a>
+</p>
