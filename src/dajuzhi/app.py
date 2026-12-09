@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 import logging
 from logging.handlers import RotatingFileHandler
 import sys
@@ -88,7 +89,7 @@ def _restore_position(window: DesktopPetWindow, settings: PetSettings) -> None:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     app = QApplication.instance() or QApplication(["DaJuZi"])
-    app.setApplicationName("DaJuZi")
+    app.setApplicationName("MyLittleCat")
     app.setQuitOnLastWindowClosed(True)
 
     project_override = args.project_root.resolve() if args.project_root else None
@@ -133,6 +134,7 @@ def main(argv: list[str] | None = None) -> int:
         library,
         machine,
         startup_registration=startup_registration,
+        preferences=settings,
     )
     _restore_position(window, settings)
 
@@ -146,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     def save_settings() -> None:
-        store.save(PetSettings(machine.mood, window.x(), window.y()))
+        store.save(replace(window.preferences, mood=machine.mood, x=window.x(), y=window.y()))
 
     app.aboutToQuit.connect(save_settings)
     window.show()
