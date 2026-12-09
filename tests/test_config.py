@@ -45,7 +45,7 @@ def test_window_size_matches_specification():
     assert (WINDOW_WIDTH, WINDOW_HEIGHT) == (200, 200)
 
 
-def test_autonomous_behavior_uses_calm_realistic_timing():
-    assert (AUTONOMY_DECISION_MIN_MS, AUTONOMY_DECISION_MAX_MS) == (20_000, 60_000)
-    assert (WALK_SPEED_PX_S, RUN_SPEED_PX_S) == (20.0, 50.0)
+def test_autonomous_behavior_uses_active_timing():
+    assert (AUTONOMY_DECISION_MIN_MS, AUTONOMY_DECISION_MAX_MS) == (2_000, 5_000)
+    assert (WALK_SPEED_PX_S, RUN_SPEED_PX_S) == (60.0, 150.0)
     assert CURSOR_CURIOSITY_BASE_CHANCE == 0.05
