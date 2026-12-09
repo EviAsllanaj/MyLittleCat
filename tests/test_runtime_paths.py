@@ -30,7 +30,7 @@ def test_frozen_mode_reads_bundle_and_writes_local_app_data(tmp_path):
     )
 
     assert paths.asset_root == bundle
-    assert paths.data_root == local / "DaJuZi"
+    assert paths.data_root == local / "MyLittleCat"
 
 
 @pytest.mark.parametrize("frozen", [False, True])
@@ -115,7 +115,7 @@ def test_current_runtime_uses_configured_local_app_data(tmp_path):
         home=tmp_path / "unused-home",
     )
 
-    assert paths.data_root == tmp_path / "configured-local" / "DaJuZi"
+    assert paths.data_root == tmp_path / "configured-local" / "MyLittleCat"
 
 
 def test_current_runtime_falls_back_to_home_when_local_app_data_is_missing(tmp_path):
@@ -127,7 +127,7 @@ def test_current_runtime_falls_back_to_home_when_local_app_data_is_missing(tmp_p
         home=tmp_path / "home",
     )
 
-    assert paths.data_root == tmp_path / "home" / "AppData" / "Local" / "DaJuZi"
+    assert paths.data_root == tmp_path / "home" / "AppData" / "Local" / "MyLittleCat"
 
 
 def test_current_runtime_falls_back_when_local_app_data_is_relative(tmp_path):
@@ -139,7 +139,7 @@ def test_current_runtime_falls_back_when_local_app_data_is_relative(tmp_path):
         home=tmp_path / "home",
     )
 
-    assert paths.data_root == tmp_path / "home" / "AppData" / "Local" / "DaJuZi"
+    assert paths.data_root == tmp_path / "home" / "AppData" / "Local" / "MyLittleCat"
 
 
 def test_current_runtime_rejects_relative_local_app_data_and_home(tmp_path):
