@@ -96,6 +96,7 @@ class DesktopPetWindow(QWidget):
         self.target_x: float | None = None
         self.target_y: float | None = None
         self.motion_y = float(self.y())
+        self.follow_cursor = False
         self.paused = False
         self.drag_offset = QPoint()
         self.drag_tracker = DragTracker(DRAG_THRESHOLD_PX)
@@ -225,7 +226,7 @@ class DesktopPetWindow(QWidget):
         )
 
     def make_decision(self) -> None:
-        if not self.paused and not self.drop.active and self.machine.state in {
+        if not self.follow_cursor and not self.paused and not self.drop.active and self.machine.state in {
             "idle_stand",
             "idle_sit",
         }:
@@ -364,7 +365,39 @@ class DesktopPetWindow(QWidget):
         self.change_state("curious")
 
     def check_cursor(self) -> None:
-        self.observe_cursor(QCursor.pos())
+        if not self.follow_cursor:
+            self.observe_cursor(QCursor.pos())
+            return
+        if self.paused or self.drop.active or self.machine.state in {"drag", "pet_happy"}:
+            return
+        cursor = QCursor.pos()
+        geometry = self._geometry_provider()
+        x = max(geometry.left(), min(geometry.right() - self.width() + 1,
+                cursor.x() - self.width() // 2 + 45))
+        y = max(geometry.top(), min(self.ground_y(), cursor.y() - self.height() // 2 + 45))
+        if self.preferences.roaming == "taskbar":
+            y = self.ground_y()
+        if self.preferences.roaming == "edges":
+            candidates = [(x, geometry.top()), (x, self.ground_y()),
+                          (geometry.left(), y), (geometry.right() - self.width() + 1, y)]
+            x, y = min(candidates, key=lambda p: (p[0]-x)**2 + (p[1]-y)**2)
+        distance = ((x-self.x())**2 + (y-self.y())**2)**0.5
+        if distance < 18:
+            if self.machine.state in {"walk", "run", "pounce"}:
+                self.change_state("idle_stand")
+            return
+        state = "run" if distance > 220 else "walk"
+        if self.machine.state != state:
+            self.change_state(state)
+        self.target_x, self.target_y = x, y
+
+    def toggle_follow_cursor(self, enabled: bool) -> None:
+        self.follow_cursor = enabled
+        if not enabled:
+            self.change_state("idle_stand")
+        else:
+            self.check_cursor()
+
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.LeftButton:
@@ -447,6 +480,10 @@ class DesktopPetWindow(QWidget):
         startup.setVisible(startup_supported)
         if startup_supported:
             startup.setChecked(registration.is_enabled())
+        follow = menu.addAction("Follow cursor")
+        follow.setCheckable(True)
+        follow.setChecked(self.follow_cursor)
+        follow.toggled.connect(self.toggle_follow_cursor)
         menu.addAction("Settings...", self.open_settings)
         menu.addSeparator()
         exit_action = menu.addAction("Exit MyLittleCat")
