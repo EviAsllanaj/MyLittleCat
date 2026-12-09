@@ -29,3 +29,9 @@ jobs:
           name: MyLittleCat-Windows
           path: dist/installer/*
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyLittleCat-Portable-Update
+          path: dist/MyLittleCat/
+          if-no-files-found: error
