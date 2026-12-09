@@ -43,7 +43,7 @@ def test_source_smoke_composes_unsupported_startup_without_registry_mutation(
             observed["deletes"] += 1
 
     class SmokeWindow:
-        def __init__(self, library, machine, startup_registration=None):
+        def __init__(self, library, machine, startup_registration=None, preferences=None):
             observed["registration"] = startup_registration
 
         def change_state(self, state):
@@ -193,7 +193,7 @@ def test_explicit_project_root_preserves_legacy_asset_and_data_paths(
             self.specs = ANIMATIONS
 
     class SmokeWindow:
-        def __init__(self, library, machine, startup_registration=None):
+        def __init__(self, library, machine, startup_registration=None, preferences=None):
             pass
 
         def change_state(self, state):
@@ -240,7 +240,7 @@ def test_default_frozen_runtime_uses_bundle_assets_and_local_data(
             self.specs = ANIMATIONS
 
     class SmokeWindow:
-        def __init__(self, library, machine, startup_registration=None):
+        def __init__(self, library, machine, startup_registration=None, preferences=None):
             pass
 
         def change_state(self, state):
@@ -263,8 +263,8 @@ def test_default_frozen_runtime_uses_bundle_assets_and_local_data(
 
     assert result == 0
     assert observed == {
-        "settings": local_app_data / "DaJuZi" / "settings.json",
+        "settings": local_app_data / "MyLittleCat" / "settings.json",
         "frames": bundle_root / "assets" / "frames",
         "manifest": bundle_root / "assets" / "manifest.json",
     }
-    assert (local_app_data / "DaJuZi" / "dajuzhi.log").is_file()
+    assert (local_app_data / "MyLittleCat" / "dajuzhi.log").is_file()
