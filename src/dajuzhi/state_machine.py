@@ -71,10 +71,12 @@ class PetStateMachine:
         if current == "idle_stand":
             affection_factor = 1.5 if self.mood >= 80 else 0.5 if self.mood < 50 else 1.0
             return {
-                "walk": 20.0,
-                "idle_sit": 35.0,
-                "idle_stand": 35.0,
-                "rub": 10.0 * PERSONALITY["affection"] * affection_factor,
+                "walk": 45.0,
+                "run": 20.0,
+                "idle_sit": 5.0,
+                "idle_stand": 5.0,
+                "stretch": 10.0,
+                "rub": 15.0 * PERSONALITY["affection"] * affection_factor,
             }
         if current == "idle_sit":
             sleep_factor = 0.4 if self.mood >= 80 else 1.5 if self.mood < 50 else 1.0
