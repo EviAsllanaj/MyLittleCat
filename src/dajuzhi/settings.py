@@ -10,6 +10,12 @@ class PetSettings:
     mood: int = 70
     x: int | None = None
     y: int | None = None
+    activity: int = 100
+    speed: int = 100
+    animation_speed: int = 100
+    size: int = 100
+    chase: bool = True
+    naps: bool = True
 
 
 class SettingsStore:
@@ -28,7 +34,17 @@ class SettingsStore:
         mood = max(0, min(100, mood)) if isinstance(mood, int) else 70
         x = raw.get("x") if isinstance(raw.get("x"), int) else None
         y = raw.get("y") if isinstance(raw.get("y"), int) else None
-        return PetSettings(mood=mood, x=x, y=y)
+        def bounded(key, low, high):
+            value = raw.get(key, 100)
+            return max(low, min(high, value)) if type(value) is int else 100
+
+        return PetSettings(mood=mood, x=x, y=y,
+            activity=bounded("activity", 25, 200),
+            speed=bounded("speed", 25, 200),
+            animation_speed=bounded("animation_speed", 50, 200),
+            size=bounded("size", 50, 150),
+            chase=raw.get("chase", True) is not False,
+            naps=raw.get("naps", True) is not False)
 
     def save(self, settings: PetSettings) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
