@@ -1,0 +1,31 @@
+name: MyLittleCat Windows
+on:
+  push:
+    branches: [development]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m venv .venv
+          .venv/Scripts/python.exe -m pip install -e ".[test]"
+      - name: Run tests
+        run: .venv/Scripts/python.exe -m pytest -q
+      - name: Build installer
+        shell: powershell
+        run: ./build-installer.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyLittleCat-Windows
+          path: dist/installer/*
+          if-no-files-found: error
