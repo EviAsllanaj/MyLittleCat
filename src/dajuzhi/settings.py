@@ -16,6 +16,7 @@ class PetSettings:
     size: int = 100
     chase: bool = True
     naps: bool = True
+    roaming: str = "entire_screen"
 
 
 class SettingsStore:
@@ -44,7 +45,8 @@ class SettingsStore:
             animation_speed=bounded("animation_speed", 50, 200),
             size=bounded("size", 50, 150),
             chase=raw.get("chase", True) is not False,
-            naps=raw.get("naps", True) is not False)
+            naps=raw.get("naps", True) is not False,
+            roaming=raw.get("roaming") if raw.get("roaming") in ("taskbar", "edges", "entire_screen") else "entire_screen")
 
     def save(self, settings: PetSettings) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
