@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+import random
 import ctypes
 import sys
 from ctypes import wintypes
@@ -188,6 +189,7 @@ class DesktopPetWindow(QWidget):
         self.state_started_at = time.monotonic()
         self.frame_index = 0
         self.completed_loops = 0
+        self.next_blink_at = time.monotonic() + random.uniform(3.0, 8.0)
         if self.machine.state not in {"idle_stand", "idle_sit"}:
             self._cursor_near_since = None
         if self.machine.state not in {"walk", "run", "pounce"}:
@@ -205,8 +207,19 @@ class DesktopPetWindow(QWidget):
         self._sync_machine_state()
 
     def render_frame(self) -> None:
-        # Hold quiet poses steady instead of cycling inconsistent body silhouettes.
-        index = 0 if self.machine.state in {"idle_stand", "idle_sit", "sleep"} else self.frame_index
+        # Keep resting poses stable; briefly show the existing eyelid frames.
+        index = self.frame_index
+        if self.machine.state == "sleep":
+            index = 0
+        elif self.machine.state in {"idle_stand", "idle_sit"}:
+            elapsed = time.monotonic() - self.next_blink_at
+            if elapsed >= 0.3:
+                self.next_blink_at = time.monotonic() + random.uniform(3.0, 8.0)
+                index = 0
+            elif elapsed >= 0:
+                index = 3 if 0.1 <= elapsed < 0.2 else 2
+            else:
+                index = 0
         pixmap = self.library.frame(self.machine.state, index, self.facing)
         size = round(pixmap.width() * self.preferences.size / 100)
         pixmap = pixmap.scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
