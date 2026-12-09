@@ -14,6 +14,7 @@ from PyQt5.QtWidgets import (
     QFormLayout,
     QSpinBox,
     QCheckBox,
+    QComboBox,
     QApplication,
     QLabel,
     QMenu,
@@ -93,6 +94,8 @@ class DesktopPetWindow(QWidget):
         self.completed_loops = 0
         self.facing = 1
         self.target_x: float | None = None
+        self.target_y: float | None = None
+        self.motion_y = float(self.y())
         self.paused = False
         self.drag_offset = QPoint()
         self.drag_tracker = DragTracker(DRAG_THRESHOLD_PX)
@@ -169,6 +172,7 @@ class DesktopPetWindow(QWidget):
             self._cursor_near_since = None
         if self.machine.state not in {"walk", "run", "pounce"}:
             self.target_x = None
+            self.target_y = None
         spec = ANIMATIONS[self.machine.state]
         self.animation_timer.setInterval(max(20, round(spec.frame_interval_ms * 100 / self.preferences.animation_speed)))
         if self.machine.state == "sleep":
@@ -206,6 +210,8 @@ class DesktopPetWindow(QWidget):
                 if self.machine.state != previous:
                     if previous == "curious" and self.machine.state in {"walk", "pounce"}:
                         self.target_x = self._cursor_target_x()
+                        geometry = self._geometry_provider()
+                        self.target_y = min(geometry.bottom() - self.height() + 1, max(geometry.top(), QCursor.pos().y() - self.height() // 2)) if self.preferences.roaming == "entire_screen" else float(self.y())
                     self._sync_machine_state()
                     return
                 self.frame_index = 0
@@ -243,6 +249,11 @@ class DesktopPetWindow(QWidget):
                 self.target_x = self.machine.rng.randint(
                     geometry.left(), geometry.left() + geometry.width() - self.width()
                 )
+                self.target_y = self.choose_roaming_y(geometry)
+                if self.preferences.roaming == "edges":
+                    if self.machine.rng.choice((True, False)):
+                        self.target_x = self.machine.rng.choice((geometry.left(), geometry.left() + geometry.width() - self.width()))
+                        self.target_y = self.machine.rng.randint(geometry.top(), max(geometry.top(), self.ground_y()))
                 if (
                     self.machine.state == "walk"
                     and abs(self.target_x - self.x()) > geometry.width() * 0.5
@@ -251,6 +262,15 @@ class DesktopPetWindow(QWidget):
             if self.machine.state != previous:
                 self._sync_machine_state()
         self.schedule_decision()
+
+    def choose_roaming_y(self, geometry: QRect) -> float:
+        top = geometry.top()
+        bottom = max(top, geometry.top() + geometry.height() - self.height())
+        if self.preferences.roaming == "entire_screen":
+            return float(self.machine.rng.randint(top, bottom))
+        if self.preferences.roaming == "edges":
+            return float(self.machine.rng.choice((top, bottom)))
+        return float(bottom)
 
     def _cursor_target_x(self) -> int:
         geometry = self._geometry_provider()
@@ -287,14 +307,27 @@ class DesktopPetWindow(QWidget):
         if self.machine.state == "pounce":
             speed_px_s *= 1.5
         step_distance = speed_px_s * self.preferences.speed / 100 * MOTION_TICK_MS / 1000.0
-        x, self.facing, arrived = self.movement.step(
-            self.motion_x, self.target_x, step_distance
-        )
-        self.motion_x = x
-        self.move(round(x), self.ground_y())
+        if abs(self.motion_y - self.y()) > 1.0:
+            self.motion_y = float(self.y())
+        import math
+        tx = min(self.movement.max_x, max(self.movement.min_x, self.target_x))
+        ty = self.target_y if self.target_y is not None else float(self.y())
+        if self.preferences.roaming == "taskbar":
+            ty = float(self.ground_y())
+        ty = min(self.ground_y(), max(geometry.top(), ty))
+        dx, dy = tx - self.motion_x, ty - self.motion_y
+        distance = math.hypot(dx, dy)
+        arrived = distance <= step_distance
+        fraction = 1.0 if arrived else step_distance / distance
+        if abs(dx) > 0.1:
+            self.facing = 1 if dx > 0 else -1
+        self.motion_x += dx * fraction
+        self.motion_y += dy * fraction
+        self.move(round(self.motion_x), round(self.motion_y))
         self.render_frame()
         if arrived:
             self.target_x = None
+            self.target_y = None
             if self.machine.state == "pounce":
                 return
             self.machine.destination_reached()
@@ -436,6 +469,11 @@ class DesktopPetWindow(QWidget):
             control.setValue(getattr(self.preferences, key))
             layout.addRow(label, control)
             controls[key] = control
+        roaming = QComboBox(dialog)
+        for label, value in (("Taskbar only", "taskbar"), ("Screen edges", "edges"), ("Entire screen", "entire_screen")):
+            roaming.addItem(label, value)
+        roaming.setCurrentIndex(roaming.findData(self.preferences.roaming))
+        layout.addRow("Roaming area", roaming)
         chase = QCheckBox(dialog)
         chase.setChecked(self.preferences.chase)
         layout.addRow("React to cursor", chase)
@@ -449,7 +487,8 @@ class DesktopPetWindow(QWidget):
         if dialog.exec_() == QDialog.Accepted:
             self.preferences = replace(self.preferences,
                 **{key: control.value() for key, control in controls.items()},
-                chase=chase.isChecked(), naps=naps.isChecked())
+                chase=chase.isChecked(), naps=naps.isChecked(), roaming=roaming.currentData())
+            self.reset_position()
             if not self.preferences.naps and self.machine.state == "sleep":
                 self.change_state("idle_stand")
             self.animation_timer.setInterval(max(20, round(
