@@ -98,7 +98,7 @@ def test_sleep_schedules_wake_up_and_transitions_to_stretch(qtbot):
     window.change_state("sleep")
 
     assert window.state_timer.isActive()
-    assert 30_000 <= window.state_timer.interval() <= 60_000
+    assert 10_000 <= window.state_timer.interval() <= 25_000
     window.wake_from_sleep()
     assert window.machine.state == "stretch"
 
@@ -232,7 +232,7 @@ def test_motion_bounds_refresh_when_pet_moves_to_another_screen(qtbot):
     assert window.movement.max_x == -200
 
 
-def test_walk_speed_is_about_twenty_pixels_per_second(qtbot):
+def test_walk_speed_is_about_sixty_pixels_per_second(qtbot):
     window = make_window(qtbot)
     window.move(100, window.ground_y())
     window.change_state("walk")
@@ -241,16 +241,16 @@ def test_walk_speed_is_about_twenty_pixels_per_second(qtbot):
     for _ in range(100):
         window.tick_motion()
 
-    assert 131 <= window.x() <= 133
+    assert 195 <= window.x() <= 197
 
 
-def test_autonomous_decision_interval_is_between_twenty_and_sixty_seconds(qtbot):
+def test_autonomous_decision_interval_is_between_two_and_five_seconds(qtbot):
     window = make_window(qtbot)
     window.machine.rng.randint = lambda low, high: low
 
     window.schedule_decision()
 
-    assert window.decision_timer.interval() == 20_000
+    assert window.decision_timer.interval() == 2_000
 
 
 def test_run_stops_running_after_reaching_destination(qtbot):
@@ -301,7 +301,7 @@ def test_context_menu_keeps_existing_controls_and_reflects_startup_state(qtbot):
     assert actions.startup.isCheckable()
     assert actions.startup.isChecked()
     assert actions.startup.isVisible()
-    assert actions.exit.text() == "Exit DaJuZi"
+    assert actions.exit.text() == "Exit MyLittleCat"
     assert registration.calls == ["is_enabled"]
     with pytest.raises(FrozenInstanceError):
         actions.pause = actions.exit
@@ -380,7 +380,7 @@ def test_startup_failure_keeps_prior_state_and_warns_without_blocking(
     assert actions.startup.isChecked()
     assert registration.calls.count("disable") == 1
     assert warnings == [
-        (window, "DaJuZi", "Could not update the startup setting.")
+        (window, "MyLittleCat", "Could not update the startup setting.")
     ]
 
 
