@@ -2,13 +2,18 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Protocol
 
 from PyQt5.QtCore import QPoint, QRect, Qt, QTimer
 from PyQt5.QtGui import QCloseEvent, QCursor, QMouseEvent, QRegion
 from PyQt5.QtWidgets import (
     QAction,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QSpinBox,
+    QCheckBox,
     QApplication,
     QLabel,
     QMenu,
@@ -34,6 +39,7 @@ from .config import (
 from .interactions import DragTracker, PettingTracker, cursor_distance
 from .physics import DropPhysics, MovementController
 from .state_machine import PetStateMachine
+from .settings import PetSettings
 
 
 class _StartupRegistration(Protocol):
@@ -62,11 +68,13 @@ class DesktopPetWindow(QWidget):
         geometry_provider: Callable[[], QRect] | None = None,
         drag_geometry_provider: Callable[[QPoint], QRect] | None = None,
         startup_registration: _StartupRegistration | None = None,
+        preferences: PetSettings | None = None,
     ) -> None:
         super().__init__(
             None,
             Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool,
         )
+        self.preferences = preferences or PetSettings()
         self.library = library
         self.machine = machine
         self._geometry_provider = geometry_provider or self._current_screen_geometry
@@ -162,7 +170,7 @@ class DesktopPetWindow(QWidget):
         if self.machine.state not in {"walk", "run", "pounce"}:
             self.target_x = None
         spec = ANIMATIONS[self.machine.state]
-        self.animation_timer.setInterval(spec.frame_interval_ms)
+        self.animation_timer.setInterval(max(20, round(spec.frame_interval_ms * 100 / self.preferences.animation_speed)))
         if self.machine.state == "sleep":
             self.state_timer.start(self.machine.rng.randint(10_000, 25_000))
         self.render_frame()
@@ -174,6 +182,8 @@ class DesktopPetWindow(QWidget):
 
     def render_frame(self) -> None:
         pixmap = self.library.frame(self.machine.state, self.frame_index, self.facing)
+        size = round(pixmap.width() * self.preferences.size / 100)
+        pixmap = pixmap.scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.sprite.setPixmap(pixmap)
         x = (self.width() - pixmap.width()) // 2
         y = self.height() - pixmap.height()
@@ -203,9 +213,9 @@ class DesktopPetWindow(QWidget):
 
     def schedule_decision(self) -> None:
         self.decision_timer.start(
-            self.machine.rng.randint(
+            round(self.machine.rng.randint(
                 AUTONOMY_DECISION_MIN_MS, AUTONOMY_DECISION_MAX_MS
-            )
+            ) * 100 / self.preferences.activity)
         )
 
     def make_decision(self) -> None:
@@ -226,6 +236,8 @@ class DesktopPetWindow(QWidget):
 
             previous = self.machine.state
             self.machine.decide()
+            if self.machine.state == "sleep" and not self.preferences.naps:
+                self.machine.transition("idle_stand")
             if self.machine.state in {"walk", "run"}:
                 geometry = self._geometry_provider()
                 self.target_x = self.machine.rng.randint(
@@ -274,7 +286,7 @@ class DesktopPetWindow(QWidget):
         speed_px_s = WALK_SPEED_PX_S if self.machine.state == "walk" else RUN_SPEED_PX_S
         if self.machine.state == "pounce":
             speed_px_s *= 1.5
-        step_distance = speed_px_s * MOTION_TICK_MS / 1000.0
+        step_distance = speed_px_s * self.preferences.speed / 100 * MOTION_TICK_MS / 1000.0
         x, self.facing, arrived = self.movement.step(
             self.motion_x, self.target_x, step_distance
         )
@@ -297,7 +309,7 @@ class DesktopPetWindow(QWidget):
             self._sync_machine_state()
 
     def observe_cursor(self, cursor: QPoint, now: float | None = None) -> None:
-        if self.paused or self.machine.state not in {"idle_stand", "idle_sit"}:
+        if not self.preferences.chase or self.paused or self.machine.state not in {"idle_stand", "idle_sit"}:
             self._cursor_near_since = None
             return
         observed_at = time.monotonic() if now is None else now
@@ -402,9 +414,49 @@ class DesktopPetWindow(QWidget):
         startup.setVisible(startup_supported)
         if startup_supported:
             startup.setChecked(registration.is_enabled())
+        menu.addAction("Settings...", self.open_settings)
         menu.addSeparator()
-        exit_action = menu.addAction("Exit DaJuZi")
+        exit_action = menu.addAction("Exit MyLittleCat")
         return menu, ContextActions(pause, reset, startup, exit_action)
+
+    def open_settings(self) -> None:
+        dialog = QDialog(self)
+        dialog.setWindowTitle("MyLittleCat Settings")
+        layout = QFormLayout(dialog)
+        controls = {}
+        for key, label, low, high in (
+            ("activity", "Activity frequency", 25, 200),
+            ("speed", "Movement speed", 25, 200),
+            ("animation_speed", "Animation speed", 50, 200),
+            ("size", "Cat size", 50, 150),
+        ):
+            control = QSpinBox(dialog)
+            control.setRange(low, high)
+            control.setSuffix("%")
+            control.setValue(getattr(self.preferences, key))
+            layout.addRow(label, control)
+            controls[key] = control
+        chase = QCheckBox(dialog)
+        chase.setChecked(self.preferences.chase)
+        layout.addRow("React to cursor", chase)
+        naps = QCheckBox(dialog)
+        naps.setChecked(self.preferences.naps)
+        layout.addRow("Allow naps", naps)
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addRow(buttons)
+        if dialog.exec_() == QDialog.Accepted:
+            self.preferences = replace(self.preferences,
+                **{key: control.value() for key, control in controls.items()},
+                chase=chase.isChecked(), naps=naps.isChecked())
+            if not self.preferences.naps and self.machine.state == "sleep":
+                self.change_state("idle_stand")
+            self.animation_timer.setInterval(max(20, round(
+                ANIMATIONS[self.machine.state].frame_interval_ms * 100 /
+                self.preferences.animation_speed)))
+            self.render_frame()
+            self.schedule_decision()
 
     def set_startup_enabled(self, enabled: bool) -> None:
         if type(enabled) is not bool:
