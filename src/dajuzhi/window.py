@@ -164,7 +164,7 @@ class DesktopPetWindow(QWidget):
         spec = ANIMATIONS[self.machine.state]
         self.animation_timer.setInterval(spec.frame_interval_ms)
         if self.machine.state == "sleep":
-            self.state_timer.start(self.machine.rng.randint(30_000, 60_000))
+            self.state_timer.start(self.machine.rng.randint(10_000, 25_000))
         self.render_frame()
 
     def change_state(self, state: str) -> None:
@@ -212,14 +212,13 @@ class DesktopPetWindow(QWidget):
         if not self.paused and not self.drop.active and self.machine.state in {
             "idle_stand",
             "idle_sit",
-            "walk",
         }:
             if self.machine.state == "idle_sit":
                 sitting_for = time.monotonic() - self.state_started_at
-                if sitting_for < 20:
+                if sitting_for < 2:
                     self.schedule_decision()
                     return
-                if sitting_for < 60:
+                if sitting_for < 5:
                     if self.machine.rng.random() < 0.6:
                         self.change_state("idle_stand")
                     self.schedule_decision()
