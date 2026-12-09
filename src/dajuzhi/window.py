@@ -511,7 +511,7 @@ class DesktopPetWindow(QWidget):
         except Exception:
             QMessageBox.warning(
                 self,
-                "DaJuZi",
+                "MyLittleCat",
                 "Could not update the startup setting.",
             )
 
