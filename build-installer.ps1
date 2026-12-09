@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
 if ([System.Environment]::OSVersion.Platform -ne [System.PlatformID]::Win32NT) {
-    throw "DaJuZi installer builds require Windows."
+    throw "MyLittleCat installer builds require Windows."
 }
 
 $ProjectRoot = (Resolve-Path -LiteralPath (Split-Path -Parent $MyInvocation.MyCommand.Path)).Path
@@ -19,14 +19,14 @@ catch {
 }
 
 $VenvPython = Join-Path $ProjectRoot ".venv\Scripts\python.exe"
-$InstallerName = "DaJuZi-Setup-0.1.0.exe"
+$InstallerName = "MyLittleCat-Setup-0.1.0.exe"
 $ShaName = "$InstallerName.sha256"
 $IconSource = Join-Path $ProjectRoot "assets\frames\idle_sit\idle_sit_01.png"
 $IconOutput = Join-Path $ProjectRoot "packaging\dajuzhi.ico"
 $SpecPath = Join-Path $ProjectRoot "packaging\dajuzhi.spec"
 $IssPath = Join-Path $ProjectRoot "packaging\dajuzhi.iss"
 $PyInstallerWork = Join-Path $ProjectRoot "build\pyinstaller"
-$DistApp = Join-Path $ProjectRoot "dist\DaJuZi"
+$DistApp = Join-Path $ProjectRoot "dist\MyLittleCat"
 $DistInstaller = Join-Path $ProjectRoot "dist\installer"
 $InstallerPath = Join-Path $DistInstaller $InstallerName
 $ShaPath = Join-Path $DistInstaller $ShaName
@@ -219,7 +219,7 @@ Invoke-Checked -FailureMessage "PyInstaller failed" -ScriptBlock {
         $SpecPath
 }
 
-$FrozenExe = Join-Path $DistApp "DaJuZi.exe"
+$FrozenExe = Join-Path $DistApp "MyLittleCat.exe"
 if (-not (Test-Path -LiteralPath $FrozenExe -PathType Leaf)) {
     throw "Frozen executable missing: $FrozenExe"
 }
@@ -240,7 +240,7 @@ if (-not (Test-Path -LiteralPath $Manifest -PathType Leaf)) {
         $Manifest = $AltManifest
     }
     else {
-        throw "Packaged manifest.json missing under dist\DaJuZi"
+        throw "Packaged manifest.json missing under dist\MyLittleCat"
     }
 }
 Write-Host "Found packaged manifest: $Manifest"
