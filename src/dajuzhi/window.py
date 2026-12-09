@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import time
+import ctypes
+import sys
+from ctypes import wintypes
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Protocol
@@ -41,6 +44,18 @@ from .interactions import DragTracker, PettingTracker, cursor_distance
 from .physics import DropPhysics, MovementController
 from .state_machine import PetStateMachine
 from .settings import PetSettings
+
+
+def system_idle_seconds() -> float:
+    if sys.platform != "win32":
+        return 0.0
+    class LastInput(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
+    info = LastInput()
+    info.cbSize = ctypes.sizeof(info)
+    if not ctypes.windll.user32.GetLastInputInfo(ctypes.byref(info)):
+        return 0.0
+    return ((ctypes.windll.kernel32.GetTickCount() - info.dwTime) & 0xffffffff) / 1000.0
 
 
 class _StartupRegistration(Protocol):
@@ -96,6 +111,7 @@ class DesktopPetWindow(QWidget):
         self.target_x: float | None = None
         self.target_y: float | None = None
         self.motion_y = float(self.y())
+        self.smart_sleep_phase = None
         self.follow_cursor = False
         self.paused = False
         self.drag_offset = QPoint()
@@ -133,6 +149,9 @@ class DesktopPetWindow(QWidget):
         self.animation_timer.start()
         self.motion_timer.start(MOTION_TICK_MS)
         self.cursor_timer.start(CURSOR_CHECK_MS)
+        self.idle_timer = QTimer(self)
+        self.idle_timer.timeout.connect(self.check_system_idle)
+        self.idle_timer.start(500)
         self.mood_timer.start(5 * 60 * 1000)
         self.schedule_decision()
 
@@ -176,7 +195,7 @@ class DesktopPetWindow(QWidget):
             self.target_y = None
         spec = ANIMATIONS[self.machine.state]
         self.animation_timer.setInterval(max(20, round(spec.frame_interval_ms * 100 / self.preferences.animation_speed)))
-        if self.machine.state == "sleep":
+        if self.machine.state == "sleep" and self.smart_sleep_phase != "sleep":
             self.state_timer.start(self.machine.rng.randint(10_000, 25_000))
         self.render_frame()
 
@@ -206,6 +225,10 @@ class DesktopPetWindow(QWidget):
             if spec.loop and (spec.max_loops is None or self.completed_loops < spec.max_loops):
                 self.frame_index = 0
             else:
+                if self.smart_sleep_phase == "stretch" and self.machine.state == "stretch":
+                    self.smart_sleep_phase = "sleep"
+                    self.change_state("sleep")
+                    return
                 previous = self.machine.state
                 self.machine.animation_finished()
                 if self.machine.state != previous:
@@ -226,7 +249,7 @@ class DesktopPetWindow(QWidget):
         )
 
     def make_decision(self) -> None:
-        if not self.follow_cursor and not self.paused and not self.drop.active and self.machine.state in {
+        if not self.smart_sleep_phase and not self.follow_cursor and not self.paused and not self.drop.active and self.machine.state in {
             "idle_stand",
             "idle_sit",
         }:
@@ -364,7 +387,20 @@ class DesktopPetWindow(QWidget):
         self.facing = 1 if cursor.x() >= center.x() else -1
         self.change_state("curious")
 
+    def check_system_idle(self) -> None:
+        if self.paused or self.drop.active or self.machine.state == "drag":
+            return
+        inactive = self.preferences.smart_sleep and self.preferences.naps and system_idle_seconds() >= self.preferences.idle_seconds
+        if inactive and not self.smart_sleep_phase:
+            self.smart_sleep_phase = "stretch"
+            self.change_state("stretch")
+        elif not inactive and self.smart_sleep_phase:
+            self.smart_sleep_phase = None
+            self.change_state("stretch")
+
     def check_cursor(self) -> None:
+        if self.smart_sleep_phase:
+            return
         if not self.follow_cursor:
             self.observe_cursor(QCursor.pos())
             return
@@ -517,6 +553,14 @@ class DesktopPetWindow(QWidget):
         naps = QCheckBox(dialog)
         naps.setChecked(self.preferences.naps)
         layout.addRow("Allow naps", naps)
+        smart_sleep = QCheckBox(dialog)
+        smart_sleep.setChecked(self.preferences.smart_sleep)
+        layout.addRow("Sleep when computer is idle", smart_sleep)
+        idle_seconds = QSpinBox(dialog)
+        idle_seconds.setRange(10, 600)
+        idle_seconds.setSuffix(" sec")
+        idle_seconds.setValue(self.preferences.idle_seconds)
+        layout.addRow("Sleep after inactivity", idle_seconds)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.accepted.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
@@ -524,7 +568,8 @@ class DesktopPetWindow(QWidget):
         if dialog.exec_() == QDialog.Accepted:
             self.preferences = replace(self.preferences,
                 **{key: control.value() for key, control in controls.items()},
-                chase=chase.isChecked(), naps=naps.isChecked(), roaming=roaming.currentData())
+                chase=chase.isChecked(), naps=naps.isChecked(), roaming=roaming.currentData(), smart_sleep=smart_sleep.isChecked(), idle_seconds=idle_seconds.value())
+            self.smart_sleep_phase = None
             self.reset_position()
             if not self.preferences.naps and self.machine.state == "sleep":
                 self.change_state("idle_stand")
@@ -571,6 +616,7 @@ class DesktopPetWindow(QWidget):
             self.cursor_timer,
             self.decision_timer,
             self.mood_timer,
+            self.idle_timer,
             self.state_timer,
         ):
             timer.stop()
