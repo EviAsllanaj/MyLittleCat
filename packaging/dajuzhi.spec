@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller manifest for the DaJuZi desktop pet (runtime-only bundle)."""
+"""PyInstaller manifest for the MyLittleCat desktop pet (runtime-only bundle)."""
 
 from pathlib import Path
 
@@ -41,7 +41,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="DaJuZi",
+    name="MyLittleCat",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -63,5 +63,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name="DaJuZi",
+    name="MyLittleCat",
 )
