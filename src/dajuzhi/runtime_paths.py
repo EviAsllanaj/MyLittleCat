@@ -68,7 +68,7 @@ class RuntimePaths:
             raise RuntimeError("frozen runtime bundle root is unavailable")
         if local is None:
             raise RuntimeError("frozen runtime local app data root is unavailable")
-        return cls(bundle, local / "DaJuZi")
+        return cls(bundle, local / "MyLittleCat")
 
     @classmethod
     def resolve_current(
