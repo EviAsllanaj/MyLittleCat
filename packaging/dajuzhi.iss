@@ -1,12 +1,12 @@
-; DaJuZi per-user Windows installer (Inno Setup 6)
+; MyLittleCat per-user Windows installer (Inno Setup 6)
 
-#define MyAppName "DaJuZi"
+#define MyAppName "MyLittleCat"
 #define MyAppVersion "0.1.0"
-#define MyAppPublisher "DaJuZi"
-#define MyAppExeName "DaJuZi.exe"
+#define MyAppPublisher "MyLittleCat"
+#define MyAppExeName "MyLittleCat.exe"
 
 [Setup]
-AppId={{6D9CB184-3511-4E3E-874D-D6A8FE241305}
+AppId={{9A8D27C1-3B42-4F19-AE65-7C29B8D314F2}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
@@ -15,7 +15,7 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist\installer
-OutputBaseFilename=DaJuZi-Setup-0.1.0
+OutputBaseFilename=MyLittleCat-Setup-0.1.0
 SetupIconFile=dajuzhi.ico
 Compression=lzma2
 SolidCompression=yes
@@ -31,7 +31,7 @@ SetupLogging=yes
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-Source: "..\dist\DaJuZi\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\MyLittleCat\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
@@ -39,29 +39,8 @@ Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 
 [Registry]
-; Keep uninstaller ownership of the Run value. Actual path is written in [Code]
-; after {app} is fully resolved (avoids empty values with spaced user profiles).
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; \
-    ValueType: string; ValueName: "DaJuZi"; ValueData: "pending"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "MyLittleCat"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
 
-[Code]
-procedure CurStepChanged(CurStep: TSetupStep);
-var
-  Command: String;
-begin
-  if CurStep = ssPostInstall then
-  begin
-    Command := ExpandConstant('"{app}\{#MyAppExeName}"');
-    Log('DaJuZi startup command: ' + Command);
-    if not RegWriteStringValue(HKEY_CURRENT_USER,
-        'Software\Microsoft\Windows\CurrentVersion\Run',
-        'DaJuZi',
-        Command) then
-      Log('ERROR: failed to write DaJuZi Run value')
-    else
-      Log('OK: wrote DaJuZi Run value');
-  end;
-end;
