@@ -17,6 +17,8 @@ class PetSettings:
     chase: bool = True
     naps: bool = True
     roaming: str = "entire_screen"
+    smart_sleep: bool = True
+    idle_seconds: int = 30
 
 
 class SettingsStore:
@@ -46,6 +48,8 @@ class SettingsStore:
             size=bounded("size", 50, 150),
             chase=raw.get("chase", True) is not False,
             naps=raw.get("naps", True) is not False,
+            smart_sleep=raw.get("smart_sleep", True) is not False,
+            idle_seconds=max(10, min(600, raw.get("idle_seconds", 30))) if type(raw.get("idle_seconds", 30)) is int else 30,
             roaming=raw.get("roaming") if raw.get("roaming") in ("taskbar", "edges", "entire_screen") else "entire_screen")
 
     def save(self, settings: PetSettings) -> None:
