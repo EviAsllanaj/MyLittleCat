@@ -205,7 +205,9 @@ class DesktopPetWindow(QWidget):
         self._sync_machine_state()
 
     def render_frame(self) -> None:
-        pixmap = self.library.frame(self.machine.state, self.frame_index, self.facing)
+        # Hold quiet poses steady instead of cycling inconsistent body silhouettes.
+        index = 0 if self.machine.state in {"idle_stand", "idle_sit", "sleep"} else self.frame_index
+        pixmap = self.library.frame(self.machine.state, index, self.facing)
         size = round(pixmap.width() * self.preferences.size / 100)
         pixmap = pixmap.scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.sprite.setPixmap(pixmap)
