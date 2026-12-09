@@ -45,13 +45,13 @@ function Get-ShortcutTarget([string]$LnkPath) {
     }
 }
 
-function Stop-DaJuZiProcesses {
-    $installDir = Join-Path $env:LOCALAPPDATA "Programs\DaJuZi"
+function Stop-MyLittleCatProcesses {
+    $installDir = Join-Path $env:LOCALAPPDATA "Programs\MyLittleCat"
     $projectNorm = $ProjectRoot.TrimEnd('\')
     $installNorm = $installDir.TrimEnd('\')
 
     Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '^(DaJuZi|pythonw?)\.exe$' } |
+        Where-Object { $_.Name -match '^(MyLittleCat|pythonw?)\.exe$' } |
         ForEach-Object {
             $cmd = $_.CommandLine
             if ([string]::IsNullOrWhiteSpace($cmd)) {
@@ -60,7 +60,7 @@ function Stop-DaJuZiProcesses {
             $matchesTarget =
                 ($cmd -like "*$installNorm*") -or
                 ($cmd -like "*$projectNorm*") -or
-                ($cmd -match 'DaJuZi\.exe')
+                ($cmd -match 'MyLittleCat\.exe')
             if ($matchesTarget) {
                 Write-Host "Stopping PID $($_.ProcessId): $($_.Name)"
                 Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
@@ -72,7 +72,7 @@ function Stop-DaJuZiProcesses {
 function Get-RunValue {
     $path = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
     try {
-        return (Get-ItemProperty -LiteralPath $path -Name "DaJuZi" -ErrorAction Stop).DaJuZi
+        return (Get-ItemProperty -LiteralPath $path -Name "MyLittleCat" -ErrorAction Stop).MyLittleCat
     }
     catch {
         return $null
@@ -144,15 +144,15 @@ if (-not (Test-Path -LiteralPath $InstallerResolved -PathType Leaf)) {
     throw "Installer not found: $InstallerResolved"
 }
 
-$InstallDir = Join-Path $env:LOCALAPPDATA "Programs\DaJuZi"
-$InstalledExe = Join-Path $InstallDir "DaJuZi.exe"
-$DesktopLnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "DaJuZi.lnk"
-$StartMenuLnk = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\DaJuZi\DaJuZi.lnk"
-$UserDataDir = Join-Path $env:LOCALAPPDATA "DaJuZi"
+$InstallDir = Join-Path $env:LOCALAPPDATA "Programs\MyLittleCat"
+$InstalledExe = Join-Path $InstallDir "MyLittleCat.exe"
+$DesktopLnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "MyLittleCat.lnk"
+$StartMenuLnk = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\MyLittleCat\MyLittleCat.lnk"
+$UserDataDir = Join-Path $env:LOCALAPPDATA "MyLittleCat"
 $QuotedExe = '"{0}"' -f $InstalledExe
 
-Write-Step "Stop existing DaJuZi processes owned by this install/source"
-Stop-DaJuZiProcesses
+Write-Step "Stop existing MyLittleCat processes owned by this install/source"
+Stop-MyLittleCatProcesses
 
 Write-Step "Silent per-user install"
 $installArgs = @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-")
@@ -179,8 +179,8 @@ Write-Host "Shortcuts OK"
 
 Write-Step "Verify HKCU Run startup value"
 $runValue = Get-RunValue
-if ($runValue -ne $QuotedExe) {
-    throw "Run value mismatch. Expected $QuotedExe, got: $runValue"
+if ($null -ne $runValue) {
+    throw "Startup must be disabled by default, got: $runValue"
 }
 Write-Host "Startup registry OK: $runValue"
 
@@ -222,7 +222,7 @@ $targetPid = $proc.Id
 while ((Get-Date) -lt $deadline) {
     Start-Sleep -Milliseconds 500
     if ($proc.HasExited) {
-        throw "Installed DaJuZi exited early with code $($proc.ExitCode)"
+        throw "Installed MyLittleCat exited early with code $($proc.ExitCode)"
     }
     $windowCount = Test-TopLevelVisibleWindow -ProcessId $targetPid
     if ($windowCount -ge 1) {
@@ -244,13 +244,13 @@ while ((Get-Date) -lt $deadline) {
 }
 if ($windowCount -lt 1) {
     Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
-    throw "No visible responsive DaJuZi window found within timeout."
+    throw "No visible responsive MyLittleCat window found within timeout."
 }
 Write-Host "Visible window OK (pid=$targetPid, windows=$windowCount)"
 
 if (-not $LeaveInstalled) {
     Write-Step "Silent uninstall"
-    Stop-DaJuZiProcesses
+    Stop-MyLittleCatProcesses
     $unins = Get-ChildItem -LiteralPath $InstallDir -Filter "unins*.exe" -ErrorAction SilentlyContinue |
         Select-Object -First 1
     if ($null -eq $unins) {
