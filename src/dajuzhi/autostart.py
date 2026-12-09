@@ -6,7 +6,7 @@ from typing import Any, Protocol
 
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-VALUE_NAME = "DaJuZi"
+VALUE_NAME = "MyLittleCat"
 
 
 class RunRegistry(Protocol):
