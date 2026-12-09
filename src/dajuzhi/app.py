@@ -24,7 +24,7 @@ def default_project_root() -> Path:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="DaJuZi Windows desktop pet")
+    parser = argparse.ArgumentParser(description="MyLittleCat Windows desktop pet")
     parser.add_argument("--smoke-test", action="store_true")
     parser.add_argument("--project-root", type=Path, default=None)
     return parser
@@ -88,7 +88,7 @@ def _restore_position(window: DesktopPetWindow, settings: PetSettings) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    app = QApplication.instance() or QApplication(["DaJuZi"])
+    app = QApplication.instance() or QApplication(["MyLittleCat"])
     app.setApplicationName("MyLittleCat")
     app.setQuitOnLastWindowClosed(True)
 
@@ -122,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.smoke_test:
             print(message, file=sys.stderr)
         else:
-            QMessageBox.critical(None, "DaJuZi", message)
+            QMessageBox.critical(None, "MyLittleCat", message)
         return 2
 
     machine = PetStateMachine(mood=settings.mood)
