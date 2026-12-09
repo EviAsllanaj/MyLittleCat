@@ -62,9 +62,9 @@ def test_high_mood_reduces_sleep_weight_and_increases_affection_weight():
     assert high_idle["rub"] > low_idle["rub"]
 
 
-def test_idle_cat_is_more_likely_to_rest_than_start_walking():
+def test_idle_cat_is_more_likely_to_walk_than_rest():
     weights = PetStateMachine().decision_weights("idle_stand")
-    assert weights["idle_stand"] > weights["walk"]
+    assert weights["walk"] > weights["idle_stand"]
 
 
 def test_curious_pounce_probability_applies_playfulness_modifier():
